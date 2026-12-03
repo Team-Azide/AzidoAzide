@@ -19,7 +19,7 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
     private float horizontalInput;
 
-    private int facingDirection;
+    private int facingDirection = 1;
 
     private float dashCooldownRemaining;
     private bool isDashing;
@@ -41,30 +41,37 @@ public class PlayerMovement : MonoBehaviour
         isRunning = false;
     }
 
-    void Update()
+    void FixedUpdate()
     {
-        float xVelocity = horizontalInput * moveSpeed;
-        float yVelocity = rigidbody2d.linearVelocityY;
-        if (isRunning)
-            xVelocity *= runSpeedScale;
+        float stepTime = Time.fixedDeltaTime;
+        dashCooldownRemaining = Mathf.MoveTowards(dashCooldownRemaining, 0f, stepTime);
 
         if (isDashing)
         {
-            float currentX = transform.position.x;
-            bool reachedDashTarget = currentX * facingDirection >= dashTargetAlongDirection;
-            if (reachedDashTarget)
-                EndDash();
-            else
+            const float dashEndTolerance = 0.0001f;
+            float remainingDistance = dashTargetAlongDirection - rigidbody2d.position.x * facingDirection;
+            if (remainingDistance > dashEndTolerance)
             {
-                xVelocity = facingDirection * dashSpeed;
-                yVelocity = 0;
+                float stepSpeed = Mathf.Min(dashSpeed, remainingDistance / stepTime);
+                rigidbody2d.linearVelocity = new Vector2(facingDirection * stepSpeed, 0f);
+                return;
             }
+
+            EndDash();
         }
 
-        rigidbody2d.linearVelocityX = xVelocity;
-        rigidbody2d.linearVelocityY = yVelocity;
+        float xVelocity = horizontalInput * moveSpeed;
+        if (isRunning)
+            xVelocity *= runSpeedScale;
 
-        dashCooldownRemaining = Mathf.MoveTowards(dashCooldownRemaining, 0, Time.deltaTime);
+        rigidbody2d.linearVelocityX = xVelocity;
+
+        if (!jumpRequested)
+            return;
+
+        jumpRequested = false;
+        if (rigidbody2d.linearVelocityY <= 0f && IsGrounded())
+            rigidbody2d.AddForceY(jumpForce, ForceMode2D.Impulse);
     }
 
     public void SetMoveInput(float moveInput)
@@ -74,25 +81,13 @@ public class PlayerMovement : MonoBehaviour
 
         horizontalInput = moveInput;
         if (moveInput != 0)
-            facingDirection = (int)moveInput;
+            facingDirection = moveInput > 0f ? 1 : -1;
     }
 
     public void RequestJump()
     {
         if (!isDashing)
             jumpRequested = true;
-    }
-
-    void FixedUpdate()
-    {
-        if (!jumpRequested)
-            return;
-
-        jumpRequested = false;
-        if (isDashing || rigidbody2d.linearVelocityY > 0f || !IsGrounded())
-            return;
-
-        rigidbody2d.AddForceY(jumpForce, ForceMode2D.Impulse);
     }
 
     private bool IsGrounded()
@@ -122,9 +117,8 @@ public class PlayerMovement : MonoBehaviour
             return;
 
         isDashing = true;
-
-        float targetX = transform.position.x + facingDirection * dashDistance;
-        dashTargetAlongDirection = targetX * facingDirection;
+        jumpRequested = false;
+        dashTargetAlongDirection = rigidbody2d.position.x * facingDirection + dashDistance;
     }
 
     void OnCollisionStay2D(Collision2D collision)
