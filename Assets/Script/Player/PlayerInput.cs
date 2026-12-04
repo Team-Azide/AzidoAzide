@@ -4,11 +4,15 @@ using UnityEngine.InputSystem;
 public class PlayerInput : MonoBehaviour
 {
     public PlayerMovement playerMovement;
+    public PlayerInteraction playerInteraction;
 
     void Awake()
     {
         if (playerMovement == null)
             playerMovement = GetComponent<PlayerMovement>();
+
+        if (playerInteraction == null)
+            playerInteraction = GetComponent<PlayerInteraction>();
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -32,5 +36,11 @@ public class PlayerInput : MonoBehaviour
     {
         if (context.performed)
             playerMovement.ToggleRun();
+    }
+
+    public void OnInteract(InputAction.CallbackContext context)
+    {
+        if (context.performed && playerInteraction != null)
+            playerInteraction.Interact();
     }
 }
