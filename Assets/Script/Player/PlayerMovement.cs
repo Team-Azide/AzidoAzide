@@ -26,6 +26,9 @@ public class PlayerMovement : MonoBehaviour
     private float dashTargetAlongDirection;
 
     private bool isRunning;
+    private bool isMovementLocked;
+
+    public bool IsDashing => isDashing;
 
     void Awake()
     {
@@ -45,6 +48,12 @@ public class PlayerMovement : MonoBehaviour
     {
         float stepTime = Time.fixedDeltaTime;
         dashCooldownRemaining = Mathf.MoveTowards(dashCooldownRemaining, 0f, stepTime);
+
+        if (isMovementLocked)
+        {
+            rigidbody2d.linearVelocityX = 0f;
+            return;
+        }
 
         if (isDashing)
         {
@@ -74,6 +83,16 @@ public class PlayerMovement : MonoBehaviour
             rigidbody2d.AddForceY(jumpForce, ForceMode2D.Impulse);
     }
 
+    public void SetMovementLocked(bool locked)
+    {
+        isMovementLocked = locked;
+        if (locked)
+        {
+            jumpRequested = false;
+            rigidbody2d.linearVelocityX = 0f;
+        }
+    }
+
     public void SetMoveInput(float moveInput)
     {
         if (isDashing)
@@ -86,7 +105,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void RequestJump()
     {
-        if (!isDashing)
+        if (!isMovementLocked && !isDashing)
             jumpRequested = true;
     }
 
@@ -113,7 +132,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void RequestDash()
     {
-        if (isDashing || dashCooldownRemaining > 0)
+        if (isMovementLocked || isDashing || dashCooldownRemaining > 0)
             return;
 
         isDashing = true;
@@ -144,7 +163,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void ToggleRun()
     {
-        if (isDashing)
+        if (isMovementLocked || isDashing)
             return;
 
         isRunning = !isRunning;
