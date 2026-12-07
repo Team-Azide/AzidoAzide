@@ -5,6 +5,7 @@ public class PlayerInteraction : MonoBehaviour
 {
     private readonly List<Collider2D> interactionCollidersInRange = new();
     private IInteractable focusedInteractionTarget;
+    private bool isPromptSuppressed;
 
     public void Interact()
     {
@@ -13,6 +14,18 @@ public class PlayerInteraction : MonoBehaviour
 
         UpdateFocus();
         focusedInteractionTarget?.Interact();
+    }
+
+    public void SetPromptSuppressed(bool suppressed)
+    {
+        if (isPromptSuppressed == suppressed)
+            return;
+
+        isPromptSuppressed = suppressed;
+        if (suppressed)
+            focusedInteractionTarget?.OnFocusExit();
+        else
+            UpdateFocus(refreshPrompt: true);
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -36,7 +49,7 @@ public class PlayerInteraction : MonoBehaviour
         UpdateFocus();
     }
 
-    private void UpdateFocus()
+    private void UpdateFocus(bool refreshPrompt = false)
     {
         IInteractable nextTarget = null;
         foreach (Collider2D collider in interactionCollidersInRange)
@@ -45,7 +58,12 @@ public class PlayerInteraction : MonoBehaviour
                 continue;
 
             if (interactionTarget == focusedInteractionTarget)
+            {
+                if (refreshPrompt)
+                    interactionTarget.OnFocusEnter();
+
                 return;
+            }
 
             nextTarget ??= interactionTarget;
         }
@@ -56,9 +74,12 @@ public class PlayerInteraction : MonoBehaviour
         IInteractable previousTarget = focusedInteractionTarget;
         focusedInteractionTarget = nextTarget;
 
-        if (previousTarget is Object previousObject && previousObject != null)
-            previousTarget.OnFocusExit();
+        if (!isPromptSuppressed)
+        {
+            if (previousTarget is Object previousObject && previousObject != null)
+                previousTarget.OnFocusExit();
 
-        focusedInteractionTarget?.OnFocusEnter();
+            focusedInteractionTarget?.OnFocusEnter();
+        }
     }
 }

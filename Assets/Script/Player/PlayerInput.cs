@@ -40,7 +40,17 @@ public class PlayerInput : MonoBehaviour
 
     public void OnInteract(InputAction.CallbackContext context)
     {
-        if (context.performed && playerInteraction != null)
-            playerInteraction.Interact();
+        if (context.performed && !playerMovement.IsDashing)
+        {
+            if (GameManager.Instance.IsInDialogue)
+                GameManager.Instance.AdvanceDialogue();
+            else
+                playerInteraction.Interact();
+
+            bool isInDialogue = GameManager.Instance.IsInDialogue;
+
+            playerMovement.SetMovementLocked(isInDialogue);
+            playerInteraction.SetPromptSuppressed(isInDialogue);
+        }
     }
 }
