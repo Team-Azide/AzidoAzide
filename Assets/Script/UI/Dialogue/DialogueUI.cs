@@ -26,7 +26,11 @@ public class DialogueUI : MonoBehaviour
         if (IsInDialogue)
             return false;
 
-        nowDialogue = dialogueData.Dialogues;
+        var dialogues = dialogueData.Dialogues;
+        if (dialogues == null || dialogues.Count == 0)
+            return false;
+
+        nowDialogue = dialogues;
         dialogueIndex = 0;
 
         ShowLine(nowDialogue[dialogueIndex]);
