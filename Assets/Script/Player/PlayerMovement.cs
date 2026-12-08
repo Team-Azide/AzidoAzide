@@ -95,11 +95,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void SetMoveInput(float moveInput)
     {
-        if (isDashing)
-            return;
-
         horizontalInput = moveInput;
-        if (moveInput != 0)
+        if (!isDashing && moveInput != 0f)
             facingDirection = moveInput > 0f ? 1 : -1;
     }
 
@@ -159,6 +156,8 @@ public class PlayerMovement : MonoBehaviour
     {
         isDashing = false;
         dashCooldownRemaining = dashCooldown;
+        if (horizontalInput != 0f)
+            facingDirection = horizontalInput > 0f ? 1 : -1;
     }
 
     public void ToggleRun()
