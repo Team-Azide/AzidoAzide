@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,6 +9,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private DialogueUI dialogueUIPrefab;
 
     private DialogueUI dialogueUI;
+    private bool isChangingScene;
 
     public bool IsInDialogue => dialogueUI != null && dialogueUI.IsInDialogue;
 
@@ -54,8 +56,56 @@ public class GameManager : MonoBehaviour
             dialogueUI.NextDialogueUI();
     }
 
-    public void ChangeScene(string sceneName)
+    public void ChangeScene(string sceneName, string targetSpawnId = null)
     {
-        SceneManager.LoadScene(sceneName);
+        if (isChangingScene)
+            return;
+
+        if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError($"Cannot load scene '{sceneName}'. Check the scene list in Build Profiles.", this);
+            return;
+        }
+
+        StartCoroutine(LoadSceneAndPlacePlayer(sceneName, targetSpawnId));
+    }
+
+    private IEnumerator LoadSceneAndPlacePlayer(string sceneName, string targetSpawnId)
+    {
+        isChangingScene = true;
+        try
+        {
+            yield return SceneManager.LoadSceneAsync(sceneName);
+
+            if (!string.IsNullOrEmpty(targetSpawnId))
+                PlacePlayerAtSpawnPoint(targetSpawnId);
+        }
+        finally
+        {
+            isChangingScene = false;
+        }
+    }
+
+    private void PlacePlayerAtSpawnPoint(string targetSpawnId)
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        foreach (SpawnPoint spawnPoint in FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None))
+        {
+            if (spawnPoint.gameObject.scene != scene || spawnPoint.Id != targetSpawnId)
+                continue;
+
+            PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
+            if (player == null || !player.TryGetComponent(out Rigidbody2D body))
+            {
+                Debug.LogError($"Scene '{scene.name}' needs a player with a Rigidbody2D to use spawn point '{targetSpawnId}'.", this);
+                return;
+            }
+
+            body.position = spawnPoint.transform.position;
+            body.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Debug.LogError($"Spawn point '{targetSpawnId}' was not found in scene '{scene.name}'.", this);
     }
 }
