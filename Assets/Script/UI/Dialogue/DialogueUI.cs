@@ -16,7 +16,7 @@ public class DialogueUI : MonoBehaviour
 
     public bool IsInDialogue => nowDialogue != null;
 
-    void Start()
+    void Awake()
     {
         HideDialogueUI();
     }

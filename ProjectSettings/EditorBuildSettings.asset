@@ -8,5 +8,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/_Devlopment/Dev_Gameplay.unity
     guid: d1eb907912fc9b74d95fd1b84070ae8c
+  - enabled: 1
+    path: Assets/Scenes/_Devlopment/Dev_Interaction.unity
+    guid: 0af4d2b3dac916b4da3b7fea9a2bf76d
+  - enabled: 1
+    path: Assets/Scenes/_Devlopment/Dev_Gateway.unity
+    guid: 831f18b641c5a86479b712dece2732a9
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
