@@ -1,37 +1,61 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] private DialogueUI dialogueUI;
+    [SerializeField] private DialogueUI dialogueUIPrefab;
 
-    public bool IsInDialogue => dialogueUI.IsInDialogue;
+    private DialogueUI dialogueUI;
+
+    public bool IsInDialogue => dialogueUI != null && dialogueUI.IsInDialogue;
 
     void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(this);
+            Destroy(gameObject);
             return;
         }
 
         Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     void OnDestroy()
     {
         if (Instance == this)
+        {
+            if (dialogueUI != null)
+                Destroy(dialogueUI.gameObject);
+
             Instance = null;
+        }
     }
 
     public bool TryStartDialogue(DialogueData dialogueData)
     {
+        if (dialogueUI == null)
+        {
+            if (dialogueUIPrefab == null)
+                return false;
+
+            dialogueUI = Instantiate(dialogueUIPrefab);
+            DontDestroyOnLoad(dialogueUI.gameObject);
+        }
+
         return dialogueUI.ShowDialogueUI(dialogueData);
     }
 
     public void AdvanceDialogue()
     {
-        dialogueUI.NextDialogueUI();
+        if (dialogueUI != null)
+            dialogueUI.NextDialogueUI();
+    }
+
+    public void ChangeScene(string sceneName)
+    {
+        SceneManager.LoadScene(sceneName);
     }
 }
