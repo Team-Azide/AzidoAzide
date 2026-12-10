@@ -1,16 +1,18 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PlayerCharacterSelector : MonoBehaviour
 {
     public enum Character
     {
         Anion,
-        Kashion
+        Casion
     }
 
     [SerializeField] private Character startingCharacter = Character.Anion;
     [SerializeField] private PlayerMovement anion;
-    [SerializeField] private PlayerMovement kashion;
+    [FormerlySerializedAs("kashion")]
+    [SerializeField] private PlayerMovement casion;
     [SerializeField] private CameraFollow cameraFollow;
 
     private void Awake()
@@ -20,14 +22,14 @@ public class PlayerCharacterSelector : MonoBehaviour
 
     public void SetControlledCharacter(Character character)
     {
-        if (anion == null || kashion == null || anion == kashion || cameraFollow == null)
+        if (anion == null || casion == null || anion == casion || cameraFollow == null)
         {
-            Debug.LogError("Assign Anion, Kashion, and Camera Follow before selecting a character.", this);
+            Debug.LogError("Assign Anion, Casion, and Camera Follow before selecting a character.", this);
             return;
         }
 
-        PlayerMovement selected = character == Character.Anion ? anion : kashion;
-        PlayerMovement previous = selected == anion ? kashion : anion;
+        PlayerMovement selected = character == Character.Anion ? anion : casion;
+        PlayerMovement previous = selected == anion ? casion : anion;
 
         previous.gameObject.SetActive(false);
         selected.gameObject.SetActive(true);

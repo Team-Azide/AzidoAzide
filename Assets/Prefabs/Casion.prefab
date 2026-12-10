@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5383093118253181996, guid: 6b3f04c1ff8d508409e5c560354f48a5, type: 3}
       propertyPath: m_Name
-      value: Kashion
+      value: Casion
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
