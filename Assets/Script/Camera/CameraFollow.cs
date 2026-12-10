@@ -4,6 +4,11 @@ public class CameraFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
 
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+    }
+
     private void LateUpdate()
     {
         if (target == null)
