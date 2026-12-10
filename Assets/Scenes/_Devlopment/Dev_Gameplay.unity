@@ -569,7 +569,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startingCharacter: 0
   anion: {fileID: 2293930569216773936}
-  casion: {fileID: 5487814824849453906}
+  kasion: {fileID: 5487814824849453906}
   cameraFollow: {fileID: 243804835}
 --- !u!4 &1972806626
 Transform:
@@ -709,7 +709,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7402534373235795554, guid: 641d9ee31b68db94292b42125e65ffa9, type: 3}
       propertyPath: m_Name
-      value: Casion
+      value: Kasion
       objectReference: {fileID: 0}
     - target: {fileID: 7402534373235795554, guid: 641d9ee31b68db94292b42125e65ffa9, type: 3}
       propertyPath: m_IsActive
