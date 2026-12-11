@@ -44,6 +44,16 @@ public class PlayerMovement : MonoBehaviour
         isRunning = false;
     }
 
+    void OnDisable()
+    {
+        horizontalInput = 0f;
+        jumpRequested = false;
+        if (isDashing)
+            EndDash();
+
+        rigidbody2d.linearVelocity = Vector2.zero;
+    }
+
     void FixedUpdate()
     {
         float stepTime = Time.fixedDeltaTime;
